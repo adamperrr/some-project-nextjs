@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { getItemById } from "@/lib/api/items";
+import { ApiRequestError, getItemById } from "@/lib/api/items";
 import type { Item } from "@/lib/types/item";
+import { StatusPage } from "@/components/status/StatusPage";
 
 function ItemDetailsContent() {
   const { id } = useParams<{ id: string }>();
   const [item, setItem] = useState<Item | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; status: number | null } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -27,7 +28,15 @@ function ItemDetailsContent() {
         }
 
         setError(
-          caughtError instanceof Error ? caughtError.message : "Unknown error.",
+          caughtError instanceof ApiRequestError
+            ? { message: caughtError.message, status: caughtError.status }
+            : {
+                message:
+                  caughtError instanceof Error
+                    ? caughtError.message
+                    : "Unknown error.",
+                status: null,
+              },
         );
       } finally {
         if (!controller.signal.aborted) {
@@ -50,14 +59,13 @@ function ItemDetailsContent() {
 
   if (error) {
     return (
-      <section className="item-detail">
-        <p className="items-status items-status-error" role="alert">
-          {error}
-        </p>
-        <Link className="back-link" href="/items">
-          ← Back to items
-        </Link>
-      </section>
+      <StatusPage
+        eyebrow={error.status === 404 ? "404 — Not found" : "Request error"}
+        title={error.status === 404 ? "Item not found" : "Could not load item"}
+        description={error.message}
+        backHref="/items"
+        backLabel="Back to items"
+      />
     );
   }
 

@@ -44,6 +44,14 @@ Frontend components do not construct item endpoints with direct `fetch` calls. T
 
 The `/items` and `/items/[id]` routes fetch data from these APIs in the browser.
 
+## Status pages
+
+All not-found and request-error screens use `components/status/StatusPage.tsx`.
+
+- `app/not-found.tsx` handles routes outside the application's defined pages.
+- `app/items/[id]/not-found.tsx` handles item-route not-found files.
+- `app/items/[id]/page.tsx` uses the same component for `404` and other API failures.
+
 ## Memory limitation
 
 Items are kept only in a module-level array. Changes or restarts of the Next.js server can reset the data. A database will be added in a later implementation step.

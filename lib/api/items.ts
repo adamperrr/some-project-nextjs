@@ -1,5 +1,15 @@
 import type { ApiError, Item, ItemVisibilityFilter } from "@/lib/types/item";
 
+export class ApiRequestError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+  ) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
 async function readError(
   response: Response,
   fallback: string,
@@ -23,8 +33,9 @@ export async function getItems(
   });
 
   if (!response.ok) {
-    throw new Error(
+    throw new ApiRequestError(
       await readError(response, "The items could not be loaded."),
+      response.status,
     );
   }
 
@@ -41,13 +52,14 @@ export async function getItemById(
   });
 
   if (!response.ok) {
-    throw new Error(
+    throw new ApiRequestError(
       await readError(
         response,
         response.status === 404
           ? "Item was not found."
           : "The item could not be loaded.",
       ),
+      response.status,
     );
   }
 
