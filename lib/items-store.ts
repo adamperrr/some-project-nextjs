@@ -1,4 +1,4 @@
-import type { Item } from "@/lib/item";
+import type { Item } from "@/lib/types/item";
 
 const items: Item[] = [
   {

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import type { Item } from "@/lib/item";
+import { getItemById } from "@/lib/api/items";
+import type { Item } from "@/lib/types/item";
 
 function ItemDetailsContent() {
   const { id } = useParams<{ id: string }>();
@@ -16,20 +17,7 @@ function ItemDetailsContent() {
 
     async function loadItem() {
       try {
-        const response = await fetch(`/api/items/${encodeURIComponent(id)}`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            response.status === 404
-              ? "Item was not found."
-              : "The item could not be loaded.",
-          );
-        }
-
-        setItem((await response.json()) as Item);
+        setItem(await getItemById(id, controller.signal));
       } catch (caughtError) {
         if (
           caughtError instanceof DOMException &&

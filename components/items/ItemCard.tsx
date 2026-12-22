@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Item } from "@/lib/item";
+import type { Item } from "@/lib/types/item";
 
 export function ItemCard({ item }: { item: Item }) {
   return (

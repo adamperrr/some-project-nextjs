@@ -6,13 +6,16 @@ Add a simple frontend and API for items stored in server memory. No database is 
 
 ## Structure
 
-- `lib/item.ts` defines the `Item` type.
+- `lib/types/item.ts` defines `Item`, `ItemVisibilityFilter`, and `ApiError`.
+- `lib/api/items.ts` contains browser-side API client functions.
 - `lib/items-store.ts` contains the in-memory item collection.
 - `app/api/items/route.ts` exposes `GET /api/items`.
 - `app/api/items/[id]/route.ts` exposes `GET /api/items/[id]`.
-- `app/items/page.tsx` displays items fetched in the browser.
-- `app/items/[id]/page.tsx` displays one item by id.
+- `app/items/page.tsx` displays items through `getItems()`.
+- `app/items/[id]/page.tsx` displays one item through `getItemById()`.
 - `components/items/` contains reusable item presentation components.
+- `docs/api/items.md` describes the REST endpoints.
+- `docs/api/items.openapi.yaml` provides a machine-readable OpenAPI description.
 
 ## Item model
 
@@ -24,6 +27,13 @@ Add a simple frontend and API for items stored in server memory. No database is 
   public: boolean;
 }
 ```
+
+## API client
+
+Frontend components do not construct item endpoints with direct `fetch` calls. They use:
+
+- `getItems(visibility, signal)` for `/api/items`
+- `getItemById(id, signal)` for `/api/items/{id}`
 
 ## API behavior
 

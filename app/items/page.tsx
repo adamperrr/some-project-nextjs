@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { ItemCard } from "@/components/items/ItemCard";
 import { ItemStatus } from "@/components/items/ItemStatus";
-import type { Item } from "@/lib/item";
+import { getItems } from "@/lib/api/items";
+import type { Item, ItemVisibilityFilter } from "@/lib/types/item";
 
 export default function ItemsPage() {
   const [items, setItems] = useState<Item[]>([]);
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState<ItemVisibilityFilter>("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,19 +19,8 @@ export default function ItemsPage() {
       setLoading(true);
       setError(null);
 
-      const query = filter === "all" ? "" : `?public=${filter}`;
-
       try {
-        const response = await fetch(`/api/items${query}`, {
-          cache: "no-store",
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error("The items could not be loaded.");
-        }
-
-        setItems((await response.json()) as Item[]);
+        setItems(await getItems(filter, controller.signal));
       } catch (caughtError) {
         if (
           caughtError instanceof DOMException &&
@@ -65,7 +55,9 @@ export default function ItemsPage() {
           <span>Visibility</span>
           <select
             value={filter}
-            onChange={(event) => setFilter(event.target.value)}
+            onChange={(event) =>
+              setFilter(event.target.value as ItemVisibilityFilter)
+            }
           >
             <option value="all">All items</option>
             <option value="true">Public only</option>

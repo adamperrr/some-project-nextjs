@@ -1,6 +1,1 @@
-export type Item = {
-  id: string;
-  title: string;
-  content: string;
-  public: boolean;
-};
+export type { Item } from "@/lib/types/item";
