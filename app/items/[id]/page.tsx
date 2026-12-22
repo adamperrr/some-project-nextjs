@@ -11,7 +11,10 @@ function ItemDetailsContent() {
   const { id } = useParams<{ id: string }>();
   const [item, setItem] = useState<Item | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<{ message: string; status: number | null } | null>(null);
+  const [error, setError] = useState<{
+    message: string;
+    status: number | null;
+  } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
