@@ -44,13 +44,22 @@ Frontend components do not construct item endpoints with direct `fetch` calls. T
 
 The `/items` and `/items/[id]` routes fetch data from these APIs in the browser.
 
+## Server and client rendering
+
+The item-details route is now split:
+
+- `app/items/[id]/page.tsx` is a Server Component. It resolves `params`, calls the async Server Function `getServerItemById()` from `lib/server/items.ts`, and calls `notFound()` when the item is missing.
+- `lib/server/items.ts` begins with `"use server"`; every exported function is a server-only async Server Function used for server-side item lookup.
+- `components/items/ItemDetails.tsx` is a server-rendered presentation component. It does not need a client boundary because it has no browser interaction or state.
+- `app/items/page.tsx` remains a Client Component because it fetches API data and changes the visibility filter interactively.
+
 ## Status pages
 
 All not-found and request-error screens use `components/status/StatusPage.tsx`.
 
 - `app/not-found.tsx` handles routes outside the application's defined pages.
 - `app/items/[id]/not-found.tsx` handles item-route not-found files.
-- `app/items/[id]/page.tsx` uses the same component for `404` and other API failures.
+- Missing item ids call `notFound()` and use the item-route not-found file.
 
 ## Memory limitation
 
